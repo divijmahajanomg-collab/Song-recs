@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VibeFinder | Dark Romance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,700&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #020617;
+            --maroon: #450a0a;
+            --emerald: #064e3b;
+            --gold: #94a3b8; /* Muted slate gold */
+        }
+        body { 
+            background-color: var(--navy); 
+            color: #cbd5e1; 
+            font-family: 'Inter', sans-serif;
+            background-image: radial-gradient(circle at center, #1e1b4b 0%, #020617 100%);
+        }
+        h1, h2, .serif { font-family: 'Playfair Display', serif; }
+        
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .genre-chip {
+            padding: 0.75rem 1.5rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+        .genre-chip.selected {
+            background: var(--maroon);
+            border-color: #ef4444;
+            color: white;
+            box-shadow: 0 0 15px rgba(69, 10, 10, 0.6);
+        }
+        .genre-chip:hover:not(.selected) {
+            background: var(--emerald);
+            border-color: #10b981;
+        }
+
+        .btn-romance {
+            background: linear-gradient(to right, var(--maroon), #7f1d1d);
+            transition: all 0.5s;
+            letter-spacing: 0.3em;
+        }
+        .btn-romance:hover {
+            filter: brightness(1.2);
+            box-shadow: 0 0 30px rgba(127, 29, 29, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .album-frame {
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            padding: 10px;
+            background: #000;
+            transition: transform 0.8s ease;
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6">
+
+    <div id="entry-portal" class="fixed inset-0 z-50 bg-[#020617] flex flex-col items-center justify-center transition-opacity duration-1000">
+        <div class="text-center">
+            <h1 class="text-5xl md:text-7xl font-bold italic text-white mb-6 tracking-tighter">VibeFinder</h1>
+            <p class="text-zinc-500 tracking-[0.5em] text-[10px] uppercase mb-12">The Romance of Discovery</p>
+            <button onclick="initializeExperience()" class="px-12 py-4 border border-zinc-700 text-zinc-300 hover:text-white hover:border-white transition-all duration-700 text-xs tracking-widest uppercase">
+                Begin the Waltz
+            </button>
+        </div>
+    </div>
+
+    <div id="main-app" class="hidden w-full max-w-7xl grid lg:grid-cols-5 gap-8">
+        
+        <div class="lg:col-span-2 flex flex-col items-center justify-center p-8 space-y-8 order-2 lg:order-1">
+            <div class="album-frame shadow-2xl">
+                <img id="album-cover" src="" class="w-72 h-72 md:w-96 md:h-96 object-cover opacity-80 hover:opacity-100 transition-opacity duration-1000">
+            </div>
+            <div class="text-center max-w-sm">
+                <h2 id="song-title" class="text-2xl font-bold text-white mb-2 italic">Softcore</h2>
+                <p id="artist-name" class="text-zinc-500 uppercase tracking-widest text-[10px]">The Neighbourhood</p>
+            </div>
+            <div class="flex gap-8">
+                <button onclick="skipSong()" class="text-zinc-500 hover:text-white transition-colors">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M5 4l10 8-10 8V4zM19 5v14"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="lg:col-span-3 glass-panel rounded-3xl p-10 lg:p-16 space-y-12 order-1 lg:order-2">
+            <div>
+                <h3 class="serif text-3xl text-zinc-200 mb-8 italic">Choose your vibe...</h3>
+                
+                <div class="space-y-10">
+                    <div>
+                        <p class="text-[10px] uppercase tracking-widest text-emerald-500 mb-4 font-bold">Select Genre</p>
+                        <div id="genre-container" class="flex flex-wrap gap-3">
+                            <div class="genre-chip" onclick="selectGenre('Indie', this)">Indie</div>
+                            <div class="genre-chip" onclick="selectGenre('Rock', this)">Rock</div>
+                            <div class="genre-chip" onclick="selectGenre('Classical', this)">Classical</div>
+                            <div class="genre-chip" onclick="selectGenre('Phonk', this)">Phonk</div>
+                            <div class="genre-chip" onclick="selectGenre('Jazz', this)">Jazz</div>
+                            <div class="genre-chip" onclick="selectGenre('Pop', this)">Pop</div>
+                            <div class="genre-chip" onclick="selectGenre('Dark Wave', this)">Dark Wave</div>
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <p class="text-[10px] uppercase tracking-widest text-maroon-400 mb-4 font-bold text-red-800">The Mood</p>
+                            <select id="mood" class="w-full bg-transparent border-b border-zinc-800 py-3 outline-none text-zinc-300 focus:border-red-900 transition-colors">
+                                <option value="dark">🥀 Melancholic</option>
+                                <option value="ethereal">✨ Ethereal</option>
+                                <option value="passionate">🔥 Passionate</option>
+                            </select>
+                        </div>
+                        <div>
+                            <p class="text-[10px] uppercase tracking-widest text-zinc-500 mb-4">Artist Influence (Optional)</p>
+                            <input id="artist" type="text" placeholder="e.g. Lana Del Rey" class="w-full bg-transparent border-b border-zinc-800 py-3 outline-none text-zinc-300 focus:border-white transition-colors">
+                        </div>
+                    </div>
+
+                    <button onclick="fetchNewBatch()" class="btn-romance w-full py-6 rounded-xl text-white font-bold text-xs uppercase tracking-[0.4em] shadow-xl">
+                        Compose New Queue
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-8 border-t border-zinc-900">
+                <p class="text-[9px] uppercase tracking-widest text-zinc-600 mb-4">Upcoming Echoes</p>
+                <div id="queue-list" class="space-y-2 max-h-32 overflow-y-auto pr-4 custom-scroll text-sm font-light italic text-zinc-500">
+                    Waiting for selection...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="player" class="hidden"></div>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+        let ytPlayer;
+        let songQueue = [];
+        let currentIndex = 0;
+        let selectedGenre = "";
+        
+        const API_KEY = 'AIzaSyBdNNSJ7oh9rypxikYoftTb89CWCtwcKbI'; // MUST ADD KEY
+
+        function selectGenre(genre, element) {
+            document.querySelectorAll('.genre-chip').forEach(chip => chip.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedGenre = genre;
+        }
+
+        function onYouTubeIframeAPIReady() {
+            ytPlayer = new YT.Player('player', {
+                height: '0', width: '0', videoId: 'gcWllq-yS0Y',
+                events: { 'onStateChange': (e) => { if(e.data === 0) skipSong(); } }
+            });
+        }
+
+        function initializeExperience() {
+            document.getElementById('entry-portal').classList.add('opacity-0');
+            setTimeout(() => {
+                document.getElementById('entry-portal').classList.add('hidden');
+                document.getElementById('main-app').classList.remove('hidden');
+                ytPlayer.playVideo();
+                updateUI("Softcore", "The Neighbourhood", "https://i.ytimg.com/vi/gcWllq-yS0Y/maxresdefault.jpg");
+            }, 1000);
+        }
+
+        async function fetchNewBatch() {
+            if(!selectedGenre) return alert("Select a genre from the chips above.");
+            const mood = document.getElementById('mood').value;
+            const artist = document.getElementById('artist').value;
+            
+            const moodTags = { dark: "slowed romantic", ethereal: "celestial dreamy", passionate: "dramatic powerful" };
+            const query = `${artist} ${selectedGenre} ${moodTags[mood]} official audio`;
+            
+            try {
+                const res = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(query)}&type=video&videoCategoryId=10&maxResults=10&key=${API_KEY}`);
+                const data = await res.json();
+                if (data.items) {
+                    songQueue = data.items;
+                    currentIndex = 0;
+                    playFromQueue(0);
+                    updateQueueDisplay();
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        function playFromQueue(index) {
+            const video = songQueue[index];
+            ytPlayer.loadVideoById(video.id.videoId);
+            updateUI(video.snippet.title, video.snippet.channelTitle, video.snippet.thumbnails.high.url);
+        }
+
+        function skipSong() {
+            currentIndex++;
+            if (currentIndex < songQueue.length) {
+                playFromQueue(currentIndex);
+                updateQueueDisplay();
+            }
+        }
+
+        function updateUI(title, artist, art) {
+            document.getElementById('song-title').innerText = title;
+            document.getElementById('artist-name').innerText = artist;
+            document.getElementById('album-cover').src = art;
+        }
+
+        function updateQueueDisplay() {
+            const list = document.getElementById('queue-list');
+            list.innerHTML = songQueue.slice(currentIndex + 1).map(item => 
+                `<div class="py-1 border-b border-zinc-900/50 truncate">/ ${item.snippet.title}</div>`
+            ).join('') || "Queue empty";
+        }
+    </script>
+</body>
+</html>
